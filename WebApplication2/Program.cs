@@ -30,12 +30,26 @@ app.MapGet("/weatherforecast", async (AppDbContext db) =>
     return Results.Ok(list);
 }).WithName("GetWeatherForecast");
 
-app.MapPost("/weatherforecast", async (AppDbContext db, WeatherForecast forecast) =>
+app.MapPost("/weatherforecast", async (AppDbContext db) =>
 {
-    db.WeatherForecasts.Add(forecast);
+    var summaries = new[]
+    {
+        "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+    };
+
+    var items = Enumerable.Range(1, 5).Select(index => new WeatherForecast
+    {
+        Date = DateTime.Now.AddDays(index),
+        TemperatureC = Random.Shared.Next(-20, 55),
+        Summary = summaries[Random.Shared.Next(summaries.Length)]
+    }).ToArray();
+
+    db.WeatherForecasts.AddRange(items);
     await db.SaveChangesAsync();
-    return Results.Created($"/weatherforecast/{forecast.Id}", forecast);
+    return Results.Ok();
 }).WithName("CreateWeatherForecast");
+
+
 
 app.Run();
 
