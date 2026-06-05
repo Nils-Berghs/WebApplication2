@@ -36,6 +36,20 @@ app.MapGet("/weatherforecast", async (AppDbContext db) =>
     return Results.Ok(list);
 }).WithName("GetWeatherForecast");
 
+app.MapDelete("/weatherforecast", async (AppDbContext db, int id) =>
+{
+    var forecast = await db.WeatherForecasts.FindAsync(id);
+    if (forecast is null)
+    {
+        return Results.NotFound();
+    }
+
+    db.WeatherForecasts.Remove(forecast);
+    await db.SaveChangesAsync();
+
+    return Results.Ok();
+}).WithName("DeleteWeatherForecast");
+
 app.MapPost("/weatherforecast", async (AppDbContext db) =>
 {
     var summaries = new[]
