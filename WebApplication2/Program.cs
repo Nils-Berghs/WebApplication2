@@ -36,7 +36,7 @@ app.MapGet("/weatherforecast", async (AppDbContext db) =>
     return Results.Ok(list);
 }).WithName("GetWeatherForecast");
 
-app.MapDelete("/weatherforecast", async (AppDbContext db, int id) =>
+app.MapDelete("/weatherforecast/{id}", async (AppDbContext db, int id) =>
 {
     var forecast = await db.WeatherForecasts.FindAsync(id);
     if (forecast is null)
